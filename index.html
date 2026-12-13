@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gut Check</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111">
+<style>body{font:16px system-ui;background:#111;color:#eee;margin:0;padding:16px;max-width:560px;margin:auto}
+textarea,select,button,input{font:inherit;border-radius:10px;border:1px solid #333;background:#1c1c1c;color:#eee;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+button{background:#6d5dfc;border:0;font-weight:600}.c{background:#1a1a1a;border-radius:12px;padding:12px;margin:10px 0}
+.row{display:flex;gap:6px}.row button{flex:1;background:#2a2a2a}small{color:#999}h2{font-size:1rem;color:#aaa;margin-top:24px}.hi{border-left:4px solid #f5a623}</style></head><body>
+<h1>Gut Check</h1>
+<div class="c"><textarea id="t" rows="3" placeholder="What is your gut telling you?"></textarea>
+<div class="row"><select id="s"><option value="3">Strong feeling</option><option value="2" selected>Medium</option><option value="1">Faint</option></select>
+<select id="a"><option value="act">I'll act on it</option><option value="ignore">I'm ignoring it</option><option value="unsure">Not sure</option></select></div>
+<button id="add">Log hunch</button></div>
+<div class="c"><small>Check-in every</small><div class="row"><select id="iv"><option value="0">Off</option><option value="60">1 h</option><option value="120">2 h</option><option value="240">4 h</option></select><button id="perm">Enable alerts</button></div><small id="st"></small></div>
+<div id="stats" class="c"></div><h2>Ignored strong hunches</h2><div id="ign"></div><h2>All</h2><div id="all"></div>
+<script>
+const $=id=>document.getElementById(id),K='gc-hunches';let H=JSON.parse(localStorage[K]||'[]');
+const save=()=>{localStorage[K]=JSON.stringify(H);draw()},esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function card(h){const d=new Date(h.at).toLocaleString();return `<div class="c ${h.s==3&&h.a!='act'&&!h.o?'hi':''}">${esc(h.t)}<br><small>${d} · ${['','faint','medium','strong'][h.s]} · ${h.a}${h.o?' · outcome: '+h.o:''}</small>
+${h.o?'':`<div class="row"><button onclick="out(${h.at},'gut right')">Gut was right</button><button onclick="out(${h.at},'gut wrong')">Gut was wrong</button></div>`}</div>`}
+function out(id,o){H.find(h=>h.at==id).o=o;save()}
+function draw(){const r=H.filter(h=>h.o),right=r.filter(h=>h.o=='gut right').length,ig=r.filter(h=>h.a=='ignore'),igR=ig.filter(h=>h.o=='gut right').length;
+$('stats').innerHTML=r.length?`Your gut was right <b>${Math.round(100*right/r.length)}%</b> of ${r.length} resolved hunches.${ig.length?`<br>When you ignored it, it was right <b>${igR}/${ig.length}</b> times.`:''}`:'<small>Mark outcomes to learn how reliable your gut is.</small>';
+$('ign').innerHTML=H.filter(h=>h.s==3&&h.a!='act'&&!h.o).map(card).join('')||'<small>None open.</small>';$('all').innerHTML=H.slice().reverse().map(card).join('')}
+$('add').onclick=()=>{const t=$('t').value.trim();if(!t)return;H.push({t,s:+$('s').value,a:$('a').value,at:Date.now()});$('t').value='';save()};
+function notify(title,body){if(Notification.permission=='granted')navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon.svg',tag:'gc'}))}
+function tick(){const m=+localStorage.gcIv||0;if(!m)return;const last=+localStorage.gcLast||0;if(Date.now()-last<m*6e4)return;localStorage.gcLast=Date.now();
+const open=H.filter(h=>h.s==3&&h.a!='act'&&!h.o);notify('Gut check',open.length?`You're still sitting on: "${open[Math.floor(Math.random()*open.length)].t.slice(0,80)}"`:'Any hunch you are brushing off right now?')}
+$('iv').value=localStorage.gcIv||'0';$('iv').onchange=e=>{localStorage.gcIv=e.target.value;localStorage.gcLast=Date.now()};
+$('perm').onclick=async()=>{const p=await Notification.requestPermission();$('st').textContent='Notifications: '+p;
+const r=await navigator.serviceWorker.ready;try{await r.periodicSync.register('gc',{minInterval:36e5});$('st').textContent+=' · background check-ins on'}catch{$('st').textContent+=' · background check-ins need the app installed'}};
+navigator.serviceWorker&&navigator.serviceWorker.register('sw.js');setInterval(tick,6e4);tick();draw();
+</script></body></html>
