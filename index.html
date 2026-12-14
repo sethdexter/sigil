@@ -5,12 +5,12 @@ textarea,select,button,input{font:inherit;border-radius:10px;border:1px solid #3
 button{background:#6d5dfc;border:0;font-weight:600}.c{background:#1a1a1a;border-radius:12px;padding:12px;margin:10px 0}
 .row{display:flex;gap:6px}.row button{flex:1;background:#2a2a2a}small{color:#999}h2{font-size:1rem;color:#aaa;margin-top:24px}.hi{border-left:4px solid #f5a623}.sy{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:6px 0}.sy small{display:block;font-size:10px;color:#bbb}.sy button{touch-action:manipulation;background:#222;color:#fff;font-size:1.5rem;padding:8px 0;margin:0}.sy button.on{background:#6d5dfc}.big{font-size:1.4rem}</style></head><body>
 <h1>◉</h1><small>1 write a hunch · 2 pick ▲ strength, → act / ✕ ignore / ? unsure · 3 write it with symbols (tap to add) — first symbol = its area · 4 ＋ · later mark ✓ right / ✗ wrong</small>
-<div class="c"><textarea id="t" rows="3" placeholder="◉ …"></textarea>
+<div id="stats" class="c"></div><h2>▲▲▲ ✕</h2><div id="ign"></div><h2>∑</h2><div id="all"></div><h2>＋</h2><div class="c"><textarea id="t" rows="3" placeholder="◉ …"></textarea>
 <div class="row"><select id="s"><option value="3">▲▲▲</option><option value="2" selected>▲▲</option><option value="1">▲</option></select>
 <select id="a"><option value="act">→</option><option value="ignore">✕</option><option value="unsure">?</option></select></div>
 <div id="sy" class="sy"></div><button id="add">＋</button></div>
 <div class="c"><small>◷</small><div class="row"><select id="iv"><option value="0">∅</option><option value="60">1 h</option><option value="120">2 h</option><option value="240">4 h</option></select><button id="perm">⚑︎</button></div><small id="st"></small></div>
-<div id="stats" class="c"></div><h2>▲▲▲ ✕</h2><div id="ign"></div><h2>∑</h2><div id="all"></div>
+
 <script>
 const M={},LS={get:k=>{try{return localStorage.getItem(k)}catch{return M[k]??null}},set:(k,v)=>{M[k]=String(v);try{localStorage.setItem(k,v)}catch{}}};
 const $=id=>document.getElementById(id),K='gc-hunches';let H;try{H=JSON.parse(LS.get(K)||'[]')}catch{H=[]}
